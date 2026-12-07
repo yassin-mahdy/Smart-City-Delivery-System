@@ -17,12 +17,11 @@ using namespace std;
 
 void displayMenu()
 {
-    cout << "\n========== SMART CITY DELIVERY SYSTEM ==========\n";
-    cout << "1. Dijkstra - Shortest Path\n";
-    cout << "2. Floyd-Warshall - All Pairs Shortest Paths\n";
-    cout << "3. Minimum Spanning Tree - Kruskal\n";
-    cout << "4. Task Scheduling - Topological Sorting\n";
-    cout << "5. Vehicle Loading - 0/1 Knapsack\n";
+    cout << "\n===== Smart City Delivery System =====\n";
+    cout << "1. Shortest Path Optimization (Dijkstra + Floyd-Warshall)\n";
+    cout << "2. Minimum-Cost Infrastructure (Kruskal)\n";
+    cout << "3. Task Scheduling (Kahn's Algorithm)\n";
+    cout << "4. Vehicle Loading (0/1 Knapsack)\n";
     cout << "0. Exit\n";
     cout << "Choose an option: ";
 }
@@ -34,11 +33,8 @@ bool readGraph(RoadGraph &graph, map<string, int> &locationIndex)
 
     int n, m;
 
-    cout << "\nNumber of locations: ";
-    cin >> n;
-
-    cout << "Number of roads/links: ";
-    cin >> m;
+    cout << "Enter number of locations and roads: ";
+    cin >> n >> m;
 
     if (n <= 0 || m < 0)
     {
@@ -50,7 +46,6 @@ bool readGraph(RoadGraph &graph, map<string, int> &locationIndex)
 
     for (int i = 0; i < n; i++)
     {
-
         string name;
         cin >> name;
 
@@ -70,7 +65,6 @@ bool readGraph(RoadGraph &graph, map<string, int> &locationIndex)
 
     for (int i = 0; i < m; i++)
     {
-
         string from, to;
         int cost;
 
@@ -79,7 +73,6 @@ bool readGraph(RoadGraph &graph, map<string, int> &locationIndex)
         if (!locationIndex.count(from) ||
             !locationIndex.count(to) || cost < 0)
         {
-
             cout << "Invalid road or cost.\n";
             return false;
         }
@@ -102,9 +95,9 @@ bool readGraph(RoadGraph &graph, map<string, int> &locationIndex)
     return true;
 }
 
-// ================= DIJKSTRA =================
+// ================= 1. SHORTEST PATH OPTIMIZATION =================
 
-void runDijkstra()
+void runShortestPathOptimization()
 {
 
     RoadGraph graph;
@@ -113,87 +106,74 @@ void runDijkstra()
     if (!readGraph(graph, locationIndex))
         return;
 
-    string sourceName, destinationName;
+    string warehouse, destination;
 
-    cout << "Enter source: ";
-    cin >> sourceName;
+    cout << "Enter warehouse and destination: ";
+    cin >> warehouse >> destination;
 
-    cout << "Enter destination: ";
-    cin >> destinationName;
-
-    if (!locationIndex.count(sourceName) ||
-        !locationIndex.count(destinationName))
+    if (!locationIndex.count(warehouse) ||
+        !locationIndex.count(destination))
     {
-
         cout << "Invalid location name.\n";
         return;
     }
 
-    int source = locationIndex[sourceName];
-    int destination = locationIndex[destinationName];
+    int source = locationIndex[warehouse];
+    int target = locationIndex[destination];
+
+    // -------- DIJKSTRA --------
 
     Dijkstra dijkstra;
 
-    DijkstraResult result =
-        dijkstra.run(graph, source, destination);
+    DijkstraResult dijkstraResult =
+        dijkstra.run(graph, source, target);
 
-    cout << "\nShortest distances from " << sourceName << ":\n";
+    cout << "\nDijkstra from " << warehouse << ":\n";
 
     for (int i = 0; i < graph.locationNames.size(); i++)
     {
-
         cout << graph.locationNames[i] << ": ";
 
-        if (result.distances[i] == INF)
+        if (dijkstraResult.distances[i] == INF)
             cout << "INF";
         else
-            cout << result.distances[i];
+            cout << dijkstraResult.distances[i];
 
-        cout << "\n";
+        cout << "   ";
     }
 
-    if (result.pathExists)
+    cout << "\n";
+
+    if (dijkstraResult.pathExists)
     {
+        cout << "Path to " << destination << ": ";
 
-        cout << "\nShortest path: ";
-
-        for (int i = 0; i < result.path.size(); i++)
+        for (int i = 0; i < dijkstraResult.path.size(); i++)
         {
+            cout << graph.locationNames[dijkstraResult.path[i]];
 
-            cout << graph.locationNames[result.path[i]];
-
-            if (i != result.path.size() - 1)
+            if (i != dijkstraResult.path.size() - 1)
                 cout << " -> ";
         }
 
         cout << "\nTotal cost: "
-             << result.distances[destination] << "\n";
+             << dijkstraResult.distances[target] << "\n";
     }
     else
     {
-        cout << "\nNo path exists.\n";
+        cout << "Path to " << destination << ": No path\n";
     }
-}
 
-// ================= FLOYD-WARSHALL =================
-
-void runFloydWarshall()
-{
-
-    RoadGraph graph;
-    map<string, int> locationIndex;
-
-    if (!readGraph(graph, locationIndex))
-        return;
+    // -------- FLOYD-WARSHALL --------
 
     FloydWarshall floydWarshall;
 
-    vector<vector<int>> result =
+    vector<vector<int>> matrix =
         floydWarshall.run(graph);
 
-    cout << "\nShortest Distance Matrix:\n\n";
+    cout << "\nFloyd-Warshall matrix:\n";
 
-    cout << "     ";
+    cout << "      ";
 
     for (int i = 0; i < graph.locationNames.size(); i++)
         cout << graph.locationNames[i] << "   ";
@@ -202,16 +182,14 @@ void runFloydWarshall()
 
     for (int i = 0; i < graph.locationNames.size(); i++)
     {
-
-        cout << graph.locationNames[i] << "   ";
+        cout << graph.locationNames[i] << "     ";
 
         for (int j = 0; j < graph.locationNames.size(); j++)
         {
-
-            if (result[i][j] == INF)
+            if (matrix[i][j] == INF)
                 cout << "INF";
             else
-                cout << result[i][j];
+                cout << matrix[i][j];
 
             cout << "   ";
         }
@@ -220,7 +198,7 @@ void runFloydWarshall()
     }
 }
 
-// ================= MINIMUM SPANNING TREE =================
+// ================= 2. MINIMUM SPANNING TREE =================
 
 void runMinimumSpanningTree()
 {
@@ -237,8 +215,8 @@ void runMinimumSpanningTree()
 
     if (!result.spanningTreeExists)
     {
-
-        cout << "\nNo spanning tree exists. The graph is disconnected.\n";
+        cout << "\nNo spanning tree exists.\n";
+        cout << "The network is disconnected.\n";
         return;
     }
 
@@ -246,7 +224,6 @@ void runMinimumSpanningTree()
 
     for (int i = 0; i < result.selectedEdges.size(); i++)
     {
-
         Edge edge = result.selectedEdges[i];
 
         cout << graph.locationNames[edge.from]
@@ -260,18 +237,15 @@ void runMinimumSpanningTree()
          << result.totalCost << "\n";
 }
 
-// ================= TASK SCHEDULING =================
+// ================= 3. TASK SCHEDULING =================
 
 void runTaskScheduler()
 {
 
     int n, m;
 
-    cout << "\nNumber of tasks: ";
-    cin >> n;
-
-    cout << "Number of dependencies: ";
-    cin >> m;
+    cout << "\nEnter number of tasks and dependencies: ";
+    cin >> n >> m;
 
     if (n <= 0 || m < 0)
     {
@@ -286,7 +260,6 @@ void runTaskScheduler()
 
     for (int i = 0; i < n; i++)
     {
-
         string name;
         cin >> name;
 
@@ -307,7 +280,6 @@ void runTaskScheduler()
 
     for (int i = 0; i < m; i++)
     {
-
         string from, to;
         cin >> from >> to;
 
@@ -317,10 +289,8 @@ void runTaskScheduler()
             return;
         }
 
-        int u = taskIndex[from];
-        int v = taskIndex[to];
-
-        dependencies.push_back(make_pair(u, v));
+        dependencies.push_back(
+            make_pair(taskIndex[from], taskIndex[to]));
     }
 
     TaskScheduler scheduler;
@@ -330,8 +300,7 @@ void runTaskScheduler()
 
     if (result.cycleDetected)
     {
-
-        cout << "\nCycle detected!\n";
+        cout << "\nCycle detected.\n";
         cout << "No valid execution order exists.\n";
         return;
     }
@@ -340,7 +309,6 @@ void runTaskScheduler()
 
     for (int i = 0; i < result.taskOrder.size(); i++)
     {
-
         cout << tasks[result.taskOrder[i]];
 
         if (i != result.taskOrder.size() - 1)
@@ -350,18 +318,15 @@ void runTaskScheduler()
     cout << "\n";
 }
 
-// ================= KNAPSACK =================
+// ================= 4. VEHICLE LOADING =================
 
 void runKnapsack()
 {
 
     int n, capacity;
 
-    cout << "\nNumber of orders: ";
-    cin >> n;
-
-    cout << "Truck capacity: ";
-    cin >> capacity;
+    cout << "\nEnter number of orders and truck capacity: ";
+    cin >> n >> capacity;
 
     if (n < 0 || capacity < 0)
     {
@@ -375,7 +340,6 @@ void runKnapsack()
 
     for (int i = 0; i < n; i++)
     {
-
         Order order;
 
         cin >> order.id >> order.weight >> order.profit;
@@ -421,35 +385,29 @@ int main()
 
     do
     {
-
         displayMenu();
         cin >> choice;
 
         switch (choice)
         {
-
         case 1:
-            runDijkstra();
+            runShortestPathOptimization();
             break;
 
         case 2:
-            runFloydWarshall();
-            break;
-
-        case 3:
             runMinimumSpanningTree();
             break;
 
-        case 4:
+        case 3:
             runTaskScheduler();
             break;
 
-        case 5:
+        case 4:
             runKnapsack();
             break;
 
         case 0:
-            cout << "Exiting the system...\n";
+            cout << "Exiting...\n";
             break;
 
         default:
