@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <vector>
 #include <string>
@@ -13,11 +12,9 @@
 
 using namespace std;
 
-// ================= MENU =================
-
 void displayMenu()
 {
-    cout << "\n===== Smart City Delivery System =====\n";
+    cout << "\nSmart City Delivery System\n";
     cout << "1. Shortest Path Optimization (Dijkstra + Floyd-Warshall)\n";
     cout << "2. Minimum-Cost Infrastructure (Kruskal)\n";
     cout << "3. Task Scheduling (Kahn's Algorithm)\n";
@@ -26,11 +23,8 @@ void displayMenu()
     cout << "Choose an option: ";
 }
 
-// ================= GRAPH INPUT =================
-
 bool readGraph(RoadGraph &graph, map<string, int> &locationIndex)
 {
-
     int n, m;
 
     cout << "Enter number of locations and roads: ";
@@ -87,7 +81,6 @@ bool readGraph(RoadGraph &graph, map<string, int> &locationIndex)
 
         graph.edges.push_back(edge);
 
-        // Roads are undirected
         graph.adjacencyList[u].push_back(make_pair(v, cost));
         graph.adjacencyList[v].push_back(make_pair(u, cost));
     }
@@ -95,11 +88,8 @@ bool readGraph(RoadGraph &graph, map<string, int> &locationIndex)
     return true;
 }
 
-// ================= 1. SHORTEST PATH OPTIMIZATION =================
-
 void runShortestPathOptimization()
 {
-
     RoadGraph graph;
     map<string, int> locationIndex;
 
@@ -121,12 +111,8 @@ void runShortestPathOptimization()
     int source = locationIndex[warehouse];
     int target = locationIndex[destination];
 
-    // -------- DIJKSTRA --------
-
     Dijkstra dijkstra;
-
-    DijkstraResult dijkstraResult =
-        dijkstra.run(graph, source, target);
+    DijkstraResult dijkstraResult = dijkstra.run(graph, source, target);
 
     cout << "\nDijkstra from " << warehouse << ":\n";
 
@@ -164,15 +150,10 @@ void runShortestPathOptimization()
         cout << "Path to " << destination << ": No path\n";
     }
 
-    // -------- FLOYD-WARSHALL --------
-
     FloydWarshall floydWarshall;
-
-    vector<vector<int>> matrix =
-        floydWarshall.run(graph);
+    vector<vector<int>> matrix = floydWarshall.run(graph);
 
     cout << "\nFloyd-Warshall matrix:\n";
-
     cout << "      ";
 
     for (int i = 0; i < graph.locationNames.size(); i++)
@@ -198,11 +179,8 @@ void runShortestPathOptimization()
     }
 }
 
-// ================= 2. MINIMUM SPANNING TREE =================
-
 void runMinimumSpanningTree()
 {
-
     RoadGraph graph;
     map<string, int> locationIndex;
 
@@ -210,7 +188,6 @@ void runMinimumSpanningTree()
         return;
 
     MinimumSpanningTree mst;
-
     MSTResult result = mst.run(graph);
 
     if (!result.spanningTreeExists)
@@ -237,11 +214,8 @@ void runMinimumSpanningTree()
          << result.totalCost << "\n";
 }
 
-// ================= 3. TASK SCHEDULING =================
-
 void runTaskScheduler()
 {
-
     int n, m;
 
     cout << "\nEnter number of tasks and dependencies: ";
@@ -294,9 +268,7 @@ void runTaskScheduler()
     }
 
     TaskScheduler scheduler;
-
-    TaskScheduleResult result =
-        scheduler.run(tasks, dependencies);
+    TaskScheduleResult result = scheduler.run(tasks, dependencies);
 
     if (result.cycleDetected)
     {
@@ -305,7 +277,7 @@ void runTaskScheduler()
         return;
     }
 
-    cout << "\nValid execution order:\n";
+    cout << "\nValid execution order: ";
 
     for (int i = 0; i < result.taskOrder.size(); i++)
     {
@@ -318,11 +290,8 @@ void runTaskScheduler()
     cout << "\n";
 }
 
-// ================= 4. VEHICLE LOADING =================
-
 void runKnapsack()
 {
-
     int n, capacity;
 
     cout << "\nEnter number of orders and truck capacity: ";
@@ -341,7 +310,6 @@ void runKnapsack()
     for (int i = 0; i < n; i++)
     {
         Order order;
-
         cin >> order.id >> order.weight >> order.profit;
 
         if (order.weight <= 0 || order.profit < 0)
@@ -354,9 +322,7 @@ void runKnapsack()
     }
 
     Knapsack knapsack;
-
-    KnapsackResult result =
-        knapsack.run(orders, capacity);
+    KnapsackResult result = knapsack.run(orders, capacity);
 
     cout << "\nSelected orders: ";
 
@@ -376,11 +342,8 @@ void runKnapsack()
     cout << "\nMaximum profit: " << result.maximumProfit << "\n";
 }
 
-// ================= MAIN =================
-
 int main()
 {
-
     int choice;
 
     do
