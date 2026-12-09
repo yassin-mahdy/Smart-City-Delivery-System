@@ -1,3 +1,4 @@
+
 #ifndef DIJKSTRA_H
 #define DIJKSTRA_H
 
@@ -5,14 +6,19 @@
 
 struct DijkstraResult {
     std::vector<int> distances;
-    std::vector<int> path; // Vertex indices from source to destination.
+    std::vector<int> path;
     bool pathExists;
 };
 
 class Dijkstra {
 public:
-    // Finds shortest distances from source and reconstructs the path to destination.
-    DijkstraResult run(const RoadGraph& graph, int source, int destination);
+    // Calculates shortest distances and reconstructs
+    // the path from source to destination.
+    DijkstraResult run(
+        const RoadGraph& graph,
+        int source,
+        int destination
+    );
 };
 
 #endif
